@@ -1,0 +1,27 @@
+- name: Configure Jenkins agents
+  hosts: agents
+  become: yes
+  tasks:
+    - name: Install Java and Docker
+      apt:
+        name: [openjdk-21-jre, docker.io, git]
+        state: present
+        update_cache: yes
+
+    - name: Start and enable Docker
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Add ubuntu user to docker group
+      user:
+        name: ubuntu
+        groups: docker
+        append: yes
+
+    - name: Create Jenkins work directory
+      file:
+        path: /home/ubuntu/jenkins
+        state: directory
+        owner: ubuntu
